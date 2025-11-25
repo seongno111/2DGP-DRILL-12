@@ -148,7 +148,8 @@ class Zombie:
         self.loc_no = (self.loc_no + 1) % len(self.patrol_locations)
         return BehaviorTree.SUCCESS
 
-
+    def check_ball(self):
+        pass
 
     def build_behavior_tree(self):
         a1 = Action('Set Target Location', self.set_target_location, 500, 500)#목표지점을 설정하는 노드 생성
