@@ -170,6 +170,12 @@ class Zombie:
         chase_if_boy_near_or_wander = Selector('Chase or Wander', chase_boy_if_nearby, wander)
 
         a5 = Action('순찰위치 가져오기', self.get_patrol_location)
+
+        c2 = Condition('좀비가 소년보다 공을 더 많이 가지고 있는가', self.check_ball)
+        check_ball_if_boy_nearby = Sequence('Check Ball If Near', c1, c2)
+
+
+
         root = patrol = Sequence('Patrol', a5, a2)
 
         self.bt = BehaviorTree(root)
