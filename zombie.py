@@ -149,7 +149,10 @@ class Zombie:
         return BehaviorTree.SUCCESS
 
     def check_ball(self):
-        pass
+        if self.ball_count > common.boy.ball_count:
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
 
     def build_behavior_tree(self):
         a1 = Action('Set Target Location', self.set_target_location, 500, 500)#목표지점을 설정하는 노드 생성
