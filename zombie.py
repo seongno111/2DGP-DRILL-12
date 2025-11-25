@@ -112,6 +112,13 @@ class Zombie:
         self.y += distance * math.sin(self.dir)
 
 
+    def run_little_to(self, tx, ty):
+        # frame_time을 이용해서 이동거리 계산
+        distance = RUN_SPEED_PPS * game_framework.frame_time
+        self.dir = math.atan2(ty - self.y, tx - self.x)  # 각도 구하기
+        self.x -= distance * math.cos(self.dir)
+        self.y -= distance * math.sin(self.dir)
+
 
     def move_to(self, r=0.5):
         self.state = 'Walk'
