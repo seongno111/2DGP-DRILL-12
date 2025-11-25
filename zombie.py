@@ -174,6 +174,7 @@ class Zombie:
         c2 = Condition('좀비가 소년보다 공을 더 많이 가지고 있는가', self.check_ball)
         check_ball_if_boy_nearby = Sequence('Check Ball If Near', c1, c2)
 
+        a6 = Selector('temp', check_ball_if_boy_nearby, chase_if_boy_near_or_wander)
 
 
         root = patrol = Sequence('Patrol', a5, a2)
