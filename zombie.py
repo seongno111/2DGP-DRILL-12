@@ -142,6 +142,11 @@ class Zombie:
             return BehaviorTree.FAIL
 
 
+    def run(self):
+        self.state = 'Walk'
+        self.run_little_to(common.boy.x, common.boy.y)
+        return BehaviorTree.RUNNING
+
     def move_to_boy(self, r=0.5):
         self.state = 'Walk'
         self.move_little_to(common.boy.x, common.boy.y)
@@ -162,29 +167,25 @@ class Zombie:
             return BehaviorTree.FAIL
 
     def build_behavior_tree(self):
-        a1 = Action('Set Target Location', self.set_target_location, 500, 500)#목표지점을 설정하는 노드 생성
-        a2 = Action('Move To Target', self.move_to, 0.5) #목표지점으로 이동하는 노드 생성
-
-        move_target_location = Sequence('Move To Target', a1, a2)
-
+        # 기본 동작 노드
+        a1 = Action('Set Target Location', self.set_target_location, 500, 500)
+        a2 = Action('Move To Target', self.move_to, 0.5)
         a3 = Action('Set Random Location', self.set_random_location)
         wander = Sequence('Wander', a3, a2)
 
+        # 근처 확인 및 공 비교 조건/행동
         c1 = Condition('소년이 근처에 있는가', self.if_boy_nearby, 7)
-        a4 = Action('소년을 추적', self.move_to_boy)
-
-        chase_boy_if_nearby = Sequence('Chase', c1, a4)
-        chase_if_boy_near_or_wander = Selector('Chase or Wander', chase_boy_if_nearby, wander)
-
-        a5 = Action('순찰위치 가져오기', self.get_patrol_location)
-
         c2 = Condition('좀비가 소년보다 공을 더 많이 가지고 있는가', self.check_ball)
-        check_ball_if_boy_nearby = Sequence('Check Ball If Near', c1, c2)
+        a4 = Action('소년을 추적', self.move_to_boy)
+        a6 = Action('도주', self.run)
 
-        a6 = Sequence('temp', check_ball_if_boy_nearby, a4)
+        # 소년이 근처일 때: (좀비가 공이 더 많으면 추적) 아니면 도주
+        chase_when_more_balls = Sequence('ChaseWhenMoreBalls', c2, a4)
+        chase_or_run_when_near = Sequence('WhenNear', c1, Selector('ChaseOrRun', chase_when_more_balls, a6))
 
-        root = temp = Sequence('Temp', a6)
+        # 최상위 루트: 근처 행동 우선, 아니면 wander
+        root = Selector('Root', chase_or_run_when_near, wander)
 
-        patrol = Sequence('Patrol', a5, a2)
+        self.bt = BehaviorTree(root)
 
         self.bt = BehaviorTree(root)
