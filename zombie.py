@@ -181,9 +181,10 @@ class Zombie:
         c2 = Condition('좀비가 소년보다 공을 더 많이 가지고 있는가', self.check_ball)
         check_ball_if_boy_nearby = Sequence('Check Ball If Near', c1, c2)
 
-        a6 = Selector('temp', check_ball_if_boy_nearby, chase_if_boy_near_or_wander)
+        a6 = Sequence('temp', check_ball_if_boy_nearby, a4)
 
+        root = temp = Sequence('Temp', a6)
 
-        root = patrol = Sequence('Patrol', a5, a2)
+        patrol = Sequence('Patrol', a5, a2)
 
         self.bt = BehaviorTree(root)
